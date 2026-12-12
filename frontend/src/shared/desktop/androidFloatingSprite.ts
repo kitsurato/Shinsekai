@@ -3,7 +3,7 @@ const MAX_CACHED_SPRITES = 32;
 const cache = new Map<string, Promise<string>>();
 
 /**
- * Downscales a stage sprite into a small PNG data URL for the Android floating overlay.
+ * Downscales a stage sprite into a small WebP data URL for the Android floating overlay.
  * The native side cannot fetch `blob:` (standalone VFS) or WebView-authenticated bridge URLs,
  * so the WebView, which already has access to them, prepares the thumbnail instead.
  */
@@ -26,7 +26,8 @@ async function renderThumbnail(url: string): Promise<string> {
       throw new Error("2d canvas unavailable");
     }
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/png");
+    // WebP keeps sprite transparency at a fraction of PNG's size; browsers without it fall back to PNG.
+    return canvas.toDataURL("image/webp", 0.85);
   } finally {
     bitmap.close();
   }
